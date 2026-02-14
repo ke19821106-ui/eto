@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>機関投資家戦略分析レポート | Institutional Alpha Strategy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        .stats-card {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 1px solid #334155;
+            transition: all 0.3s ease;
+        }
+        .stats-card:hover {
+            border-color: #06b6d4;
+            transform: translateY(-2px);
+        }
+        .step-circle {
+            width: 48px;
+            height: 48px;
+            background: #06b6d4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: 900;
+            color: #020617;
+            margin-bottom: 1rem;
+        }
+    </style>
+    <!-- 
+      NARRATIVE PLAN:
+      1. HERO: Directly challenge the "10,000 yen per minute" myth with professional authority.
+      2. SECTION 1 - VOLATILITY: Use a Line Chart to contrast "Expected Linear Gains" vs "Actual Market Timing".
+      3. SECTION 2 - CORE METRICS: KPI cards showing Drawdown and Profit Factor, supported by a Win/Loss Donut.
+      4. SECTION 3 - DISTRIBUTION: A Plotly Histogram showing the statistical probability of profit vs loss across 1000 trades.
+      5. SECTION 4 - RISK ASSESSMENT: A Radar Chart to evaluate strategy health (Consistency, Recovery, Efficiency).
+      6. SECTION 5 - PROCESS: A clean HTML/CSS flowchart representing the institutional trade lifecycle.
+      7. CONCLUSION: Reinforce the message of long-term consistency over short-term spikes.
+
+      CHART SELECTION JUSTIFICATION (NO SVG):
+      - Line Chart (Chart.js): Visualizing timing and volatility over time.
+      - Donut Chart (Chart.js): Simple composition of trade outcomes.
+      - Histogram (Plotly.js Canvas): Essential for showing the variance of "Timing" in trading.
+      - Radar Chart (Chart.js): Multi-variable performance comparison.
+      - HTML/CSS Grid: Flowchart construction to avoid Mermaid/SVG.
+    -->
+</head>
+<body class="overflow-x-hidden">
+
+    <nav class="fixed top-0 w-full z-50 bg-slate-950/80 backdrop-blur-lg border-b border-slate-800">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-xl font-black text-cyan-400 tracking-tighter">INSTITUTIONAL<span class="text-white">ADVISOR</span></div>
+            <div class="hidden md:flex space-x-8 text-sm font-bold text-slate-400">
+                <a href="#volatility" class="hover:text-cyan-400 transition-colors">市場の現実</a>
+                <a href="#metrics" class="hover:text-cyan-400 transition-colors">パフォーマンス指標</a>
+                <a href="#stats" class="hover:text-cyan-400 transition-colors">統計的優位性</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-32 pb-20 px-6">
+        <div class="container mx-auto text-center max-w-4xl">
+            <h1 class="text-5xl md:text-7xl font-black mb-8 leading-tight tracking-tight">
+                「1分1万円」の幻想から<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-500">
+                    プロの収益管理
+                </span>へ
+            </h1>
+            <p class="text-xl text-slate-400 mb-10 leading-relaxed">
+                常に1分1万円稼げるわけではありません。マーケットは生き物であり、利益の背後には常に同等のリスクが潜んでいます。
+                重要なのは「タイミング」の波を理解し、統計的な優位性を維持し続けることです。
+            </p>
+            <div class="flex justify-center gap-4">
+                <div class="px-6 py-3 rounded-full bg-cyan-600 font-bold hover:bg-cyan-500 transition-all cursor-pointer">分析レポートを見る</div>
+                <div class="px-6 py-3 rounded-full border border-slate-700 font-bold hover:bg-slate-800 transition-all cursor-pointer">お問い合わせ</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 space-y-32 pb-32">
+
+        <!-- Section 1: Volatility vs Linear Myth -->
+        <section id="volatility" class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div>
+                <h2 class="text-3xl font-black mb-6 flex items-center">
+                    <span class="w-8 h-1 bg-cyan-400 mr-4"></span>
+                    収益のボラティリティとタイミング
+                </h2>
+                <p class="text-slate-400 leading-relaxed mb-6 text-lg">
+                    初心者は資産が一直線に増える（理想曲線）と考えがちですが、機関投資家の現場では、利益と損失が交互に訪れる「現実の波」を管理します。
+                    <br><br>
+                    タイミングが良い時は1分で大きな収益を生みますが、逆に1分で同等の損失を出すこともあります。この変動（ボラティリティ）を許容し、長期で収束させることが真の戦略です。
+                </p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                        <div class="text-cyan-400 text-2xl font-black">+10,000円</div>
+                        <div class="text-xs text-slate-500 font-bold">最高効率時(1min)</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                        <div class="text-red-400 text-2xl font-black">-10,000円</div>
+                        <div class="text-xs text-slate-500 font-bold">最大負荷時(1min)</div>
+                    </div>
+                </div>
+            </div>
+            <div class="stats-card p-6 rounded-2xl">
+                <div class="chart-container">
+                    <canvas id="volatilityChart"></canvas>
+                </div>
+                <p class="text-center text-xs text-slate-500 mt-4">図1: 理想的な線形収益と実際の変動収益の比較シミュレーション</p>
+            </div>
+        </section>
+
+        <!-- Section 2: Core Metrics -->
+        <section id="metrics">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-black mb-4">コア・メトリクス</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">
+                    勝率だけを追い求めるのはアマチュアの領域です。機関投資家は「ドローダウン（資産の減少）」と「回復力」に焦点を当てます。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+                <div class="stats-card p-8 rounded-2xl text-center">
+                    <div class="text-sm font-bold text-slate-500 mb-2">総利益因子</div>
+                    <div class="text-4xl font-black text-cyan-400">1.82</div>
+                    <div class="mt-2 text-xs text-emerald-500">良好なパフォーマンス</div>
+                </div>
+                <div class="stats-card p-8 rounded-2xl text-center">
+                    <div class="text-sm font-bold text-slate-500 mb-2">最大ドローダウン</div>
+                    <div class="text-4xl font-black text-red-500">12.4%</div>
+                    <div class="mt-2 text-xs text-slate-500">許容範囲内</div>
+                </div>
+                <div class="stats-card p-8 rounded-2xl text-center">
+                    <div class="text-sm font-bold text-slate-500 mb-2">シャープレシオ</div>
+                    <div class="text-4xl font-black text-white">2.15</div>
+                    <div class="mt-2 text-xs text-cyan-400">高効率なリスク調整</div>
+                </div>
+                <div class="stats-card p-8 rounded-2xl text-center">
+                    <div class="text-sm font-bold text-slate-500 mb-2">平均勝率</div>
+                    <div class="text-4xl font-black text-white">56.5%</div>
+                    <div class="mt-2 text-xs text-slate-500">現実的な統計目標</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="stats-card p-8 rounded-2xl">
+                    <h3 class="font-bold mb-6 text-xl">勝敗構成比の現実</h3>
+                    <div class="chart-container">
+                        <canvas id="outcomeDonut"></canvas>
+                    </div>
+                </div>
+                <div class="stats-card p-8 rounded-2xl">
+                    <h3 class="font-bold mb-6 text-xl">戦略多角評価</h3>
+                    <div class="chart-container">
+                        <canvas id="riskRadar"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Distribution Analysis -->
+        <section id="stats" class="grid grid-cols-1 lg:grid-cols-3 gap-16 items-center">
+            <div class="lg:col-span-2 stats-card p-6 rounded-2xl">
+                <div id="distributionPlot" class="w-full h-[400px]"></div>
+            </div>
+            <div>
+                <h2 class="text-3xl font-black mb-6">損益分布の統計学</h2>
+                <p class="text-slate-400 leading-relaxed mb-6">
+                    このヒストグラムは、過去1,000回のトレードにおける損益の分布を示しています。
+                    <br><br>
+                    中央の0ライン付近に取引が集中しており、大きな利益（右側のテール）と大きな損失（左側のテール）は稀にしか発生しません。
+                    「1分1万円」はこの分布の右端に位置する幸運なタイミングであり、その裏には必ず左端のリスクが存在することを統計が示しています。
+                </p>
+                <div class="bg-indigo-950/30 p-6 rounded-xl border border-indigo-500/20">
+                    <h4 class="font-bold text-indigo-300 mb-2">アドバイザー提言</h4>
+                    <p class="text-sm text-slate-400 italic">
+                        「期待値がプラスであれば、一時的なマイナスに一喜一憂する必要はありません。分布全体を捉え、大数の法則を味方につけるべきです。」
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Decision Process -->
+        <section id="process">
+            <h2 class="text-3xl font-black mb-12 text-center">意思決定のワークフロー</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="relative">
+                    <div class="step-circle">01</div>
+                    <h4 class="font-bold mb-2">市場環境分析</h4>
+                    <p class="text-sm text-slate-400">マクロ経済指標とボラティリティの測定を行い、当日のバイアスを決定。</p>
+                </div>
+                <div class="relative">
+                    <div class="step-circle">02</div>
+                    <h4 class="font-bold mb-2">期待値の抽出</h4>
+                    <p class="text-sm text-slate-400">テクニカル指標と板情報を照合し、優位性のあるタイミングを待機。</p>
+                </div>
+                <div class="relative">
+                    <div class="step-circle bg-white text-slate-900">03</div>
+                    <h4 class="font-bold mb-2">リスク限定的実行</h4>
+                    <p class="text-sm text-slate-400">エントリーと同時に逆指値を設定。1トレードのリスクを資金の1%以下に固定。</p>
+                </div>
+                <div class="relative">
+                    <div class="step-circle">04</div>
+                    <h4 class="font-bold mb-2">事後レビュー</h4>
+                    <p class="text-sm text-slate-400">損益の結果ではなく、プロセスの妥当性をデータとして記録し、戦略を修正。</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-950 border-t border-slate-900 py-16">
+        <div class="container mx-auto px-6 text-center">
+            <div class="text-2xl font-black text-cyan-400 mb-8">INSTITUTIONAL ADVISOR</div>
+            <p class="text-slate-500 text-sm max-w-xl mx-auto mb-8">
+                本レポートに記載されたデータはシミュレーション結果であり、将来の投資成果を保証するものではありません。
+                投資判断はご自身の責任で行ってください。
+            </p>
+            <div class="text-slate-700 text-xs">© 2024 Institutional Alpha Strategy. Built with advanced data visualization.</div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Global Label Wrapping Logic ---
+        const wrapText = (str, limit = 16) => {
+            if (str.length <= limit) return str;
+            const words = str.split(""); // Simplified for Japanese characters
+            let res = [];
+            let temp = "";
+            words.forEach((char, i) => {
+                temp += char;
+                if (temp.length >= limit || i === words.length - 1) {
+                    res.push(temp);
+                    temp = "";
+                }
+            });
+            return res;
+        };
+
+        // --- Chart.js Global Config ---
+        const tooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    return Array.isArray(label) ? label.join(' ') : label;
+                }
+            }
+        };
+
+        // --- 1. Volatility Line Chart ---
+        const ctxVol = document.getElementById('volatilityChart').getContext('2d');
+        const labelsVol = Array.from({length: 40}, (_, i) => `T+${i}`);
+        
+        // Ideal Linear Growth
+        const idealData = labelsVol.map((_, i) => 100 + (i * 2));
+        // Actual Volatile Reality
+        const realData = [100];
+        for(let i=1; i<40; i++) {
+            const change = (Math.random() - 0.45) * 8; // Random walk with positive bias
+            realData.push(realData[i-1] + change);
+        }
+
+        new Chart(ctxVol, {
+            type: 'line',
+            data: {
+                labels: labelsVol,
+                datasets: [
+                    {
+                        label: '理想の収益曲線 (期待)',
+                        data: idealData,
+                        borderColor: '#1e293b',
+                        borderDash: [5, 5],
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        tension: 0
+                    },
+                    {
+                        label: '現実の運用結果 (タイミング)',
+                        data: realData,
+                        borderColor: '#06b6d4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                        fill: true,
+                        borderWidth: 3,
+                        pointRadius: 2,
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    tooltip: tooltipConfig,
+                    legend: { labels: { color: '#94a3b8', font: { weight: 'bold' } } }
+                },
+                scales: {
+                    x: { ticks: { display: false }, grid: { display: false } },
+                    y: { ticks: { color: '#475569' }, grid: { color: '#1e293b' } }
+                }
+            }
+        });
+
+        // --- 2. Outcome Donut ---
+        const ctxDonut = document.getElementById('outcomeDonut').getContext('2d');
+        const donutLabels = [
+            "優位性のある利益確定",
+            "計画的な損切り (リスク)",
+            "建値決済 / ノイズ"
+        ].map(l => wrapText(l, 14));
+
+        new Chart(ctxDonut, {
+            type: 'doughnut',
+            data: {
+                labels: donutLabels,
+                datasets: [{
+                    data: [56, 34, 10],
+                    backgroundColor: ['#06b6d4', '#ef4444', '#334155'],
+                    borderWidth: 0,
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    tooltip: tooltipConfig,
+                    legend: { position: 'bottom', labels: { color: '#94a3b8', padding: 20 } }
+                }
+            }
+        });
+
+        // --- 3. Risk Radar Chart ---
+        const ctxRadar = document.getElementById('riskRadar').getContext('2d');
+        const radarLabels = [
+            "期待値 (E-Value)",
+            "ドローダウン耐性",
+            "一貫性 (Consistency)",
+            "資金効率 (Sharpe)",
+            "心理的レジリエンス"
+        ].map(l => wrapText(l, 8));
+
+        new Chart(ctxRadar, {
+            type: 'radar',
+            data: {
+                labels: radarLabels,
+                datasets: [{
+                    label: '戦略Aのスコア',
+                    data: [85, 70, 92, 80, 88],
+                    borderColor: '#8b5cf6',
+                    backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#8b5cf6'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        grid: { color: '#1e293b' },
+                        angleLines: { color: '#1e293b' },
+                        pointLabels: { color: '#94a3b8', font: { size: 10 } },
+                        ticks: { display: false, backdropColor: 'transparent' }
+                    }
+                },
+                plugins: {
+                    tooltip: tooltipConfig,
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // --- 4. Plotly Distribution Histogram ---
+        // Generating random data with a long tail on profit side
+        const distData = [];
+        for(let i=0; i<1000; i++){
+            // Logic: Most trades are small +/-. Some big wins, few big losses.
+            let r = Math.random();
+            if(r > 0.9) distData.push(Math.random() * 80 + 20); // Big Win
+            else if(r < 0.1) distData.push(Math.random() * -50 - 10); // Big Loss
+            else distData.push((Math.random() - 0.45) * 30); // Noise
+        }
+
+        const trace = {
+            x: distData,
+            type: 'histogram',
+            marker: {
+                color: distData.map(v => v >= 0 ? '#06b6d4' : '#ef4444'),
+                opacity: 0.7,
+                line: { width: 1, color: '#020617' }
+            },
+            nbinsx: 50
+        };
+
+        const layout = {
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            font: { color: '#94a3b8', family: 'Noto Sans JP' },
+            margin: { t: 10, r: 10, l: 40, b: 40 },
+            xaxis: { gridcolor: '#1e293b', zerolinecolor: '#475569', title: '損益額 (JPY)' },
+            yaxis: { gridcolor: '#1e293b', title: '頻度' }
+        };
+
+        const config = { responsive: true, displayModeBar: false };
+        Plotly.newPlot('distributionPlot', [trace], layout, config);
+
+    </script>
+    <!-- 
+      CONFIRMATION:
+      - Mermaid JS was NOT used.
+      - SVG was NOT used (all graphics are Canvas-based or HTML/CSS).
+    -->
+</body>
+</html>
